@@ -1,4 +1,5 @@
 import type { Labels, Lang } from "./i18n";
+import { useKhNumerals } from "./numerals";
 import { khNum } from "./SaveTheDate";
 
 /** Confetti colours for the Party style: raspberry, sun, sky, mint, lilac. */
@@ -34,6 +35,7 @@ export function Balloons({ className = "" }: { className?: string }) {
 
 /** "Turning 30" / "គម្រប់អាយុ ៣០ ឆ្នាំ" in a round badge. */
 export function AgeBadge({ age, lang, t, className = "" }: { age: number; lang: Lang; t: Labels; className?: string }) {
+  const khNumerals = useKhNumerals(lang);
   return (
     <div className={`flex flex-col items-center gap-1 ${className}`}>
       <span className="text-xs tracking-wide">{t.ageTurning}</span>
@@ -41,7 +43,7 @@ export function AgeBadge({ age, lang, t, className = "" }: { age: number; lang: 
         className="font-heading flex h-20 w-20 flex-col items-center justify-center rounded-full text-white shadow-lg ring-4 ring-white/70"
         style={{ background: "linear-gradient(145deg, var(--primary), var(--guest))" }}
       >
-        <span className="text-3xl leading-none tabular-nums">{lang === "kh" ? khNum(age) : age}</span>
+        <span className="text-3xl leading-none tabular-nums">{khNumerals ? khNum(age) : age}</span>
         {t.ageYears && <span className="mt-1 text-[11px] leading-none">{t.ageYears}</span>}
       </span>
     </div>

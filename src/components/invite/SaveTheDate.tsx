@@ -1,4 +1,5 @@
 import type { Lang } from "./i18n";
+import { useKhNumerals } from "./numerals";
 
 // The event time is stored as an instant and shown in Cambodia time (UTC+7, no DST), like the admin editor.
 // Names are hard-coded rather than taken from Intl so the server render and hydration always match.
@@ -18,10 +19,11 @@ const NAMES = {
 export const khNum = (n: number) => String(n).replace(/\d/g, (d) => KH_DIGITS[Number(d)]);
 
 export function SaveTheDate({ date, lang, label }: { date: string; lang: Lang; label: string }) {
+  const khNumerals = useKhNumerals(lang);
   const d = new Date(new Date(date).getTime() + OFFSET_MS);
   if (Number.isNaN(d.getTime())) return null;
   const n = NAMES[lang];
-  const num = lang === "kh" ? khNum : String;
+  const num = khNumerals ? khNum : String;
   const weekday = lang === "kh" ? `ថ្ងៃ${n.days[d.getUTCDay()]}` : n.days[d.getUTCDay()];
   const month = lang === "kh" ? `ខែ${n.months[d.getUTCMonth()]}` : n.months[d.getUTCMonth()];
   // Letter-spacing pulls Khmer stacked consonants and vowels apart, so only English gets small caps.

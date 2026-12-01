@@ -22,6 +22,7 @@ import {
   type EventType,
   type EventData,
   type InvitationText,
+  type Numerals,
   type ParentField,
   PARENT_FIELDS,
   type ScheduleDay,
@@ -238,6 +239,15 @@ export function CustomizeEditor({ initial, agenda }: { initial: EventData; agend
                 value={toLocalInput(data.event_date)}
                 onChange={(e) => patch({ event_date: fromLocalInput(e.target.value) })}
               />
+            </Field>
+            <Field
+              label="Numbers on the Khmer page · លេខលើទំព័រខ្មែរ"
+              hint="Dates, countdown, agenda days, age and wish times. Global also turns Khmer digits in the typed date lines into 0-9. The English page always uses 0-9."
+            >
+              <Select value={data.config.numerals} onChange={(e) => cfg("numerals", e.target.value as Numerals)}>
+                <option value="kh">លេខខ្មែរ · Khmer numerals (២០ ធ្នូ ២០២៦)</option>
+                <option value="latin">លេខសកល · Global numbers (20 ធ្នូ 2026)</option>
+              </Select>
             </Field>
           </Card>
         )}

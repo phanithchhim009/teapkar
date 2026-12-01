@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { dateParts } from "../bloom/date";
+import { useKhNumerals } from "../numerals";
 import { FlowerBed, Monogram, Valance } from "./Art";
 import { EASE, useGarden } from "./ui";
 
@@ -30,7 +31,8 @@ function cssUrl(u: string) {
 /** White silk curtains draw back onto a garden of white blossoms and the couple's names. */
 export function Hero({ play, title, hosts, altHosts, letters, monogram, curtainImage, flowerImage, date }: Props) {
   const { lang } = useGarden();
-  const dateLine = date ? dateParts(date, lang) : null;
+  const khNum = useKhNumerals(lang);
+  const dateLine = date ? dateParts(date, lang, khNum) : null;
 
   return (
     <section id="home" className="relative flex min-h-[100svh] flex-col items-center overflow-hidden text-center">

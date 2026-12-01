@@ -25,6 +25,7 @@ import { useEffect, useRef, useState } from "react";
 import type { EventConfig, ScheduleDay, StoryItem, Video } from "@/lib/types";
 import { diff } from "../Countdown";
 import { dateParts, khDigits, shortStamp } from "../bloom/date";
+import { useKhNumerals } from "../numerals";
 import type { InviteGuest } from "../Invitation";
 import type { Zoom } from "../Lightbox";
 import { unoptimized } from "../media";
@@ -191,13 +192,14 @@ const iconFor = (name: string) => ICONS.find(([re]) => re.test(name))?.[1] ?? He
 
 export function Agenda({ title, agenda }: { title: string; agenda: ScheduleDay[] }) {
   const { t, lang } = useGarden();
+  const khNum = useKhNumerals(lang);
   return (
     <Section id="agenda">
       <Heading>{title}</Heading>
       <div className="space-y-10">
         {agenda.map((day, i) => {
-          const when = day.date ? dateParts(day.date, lang) : null;
-          const label = [day.title || `${t.dayN}${lang === "kh" ? khDigits(i + 1) : i + 1}`, when && `${when.weekday} ${when.day} ${when.month} ${when.year}`]
+          const when = day.date ? dateParts(day.date, lang, khNum) : null;
+          const label = [day.title || `${t.dayN}${khNum ? khDigits(i + 1) : i + 1}`, when && `${when.weekday} ${when.day} ${when.month} ${when.year}`]
             .filter(Boolean)
             .join(" · ");
           return <Day key={day.id} label={label} day={day} />;
@@ -428,6 +430,7 @@ export function Messages({
 
 function Guestbook({ code, preview, initial }: { code: string; preview: boolean; initial: PublicWish[] }) {
   const { t, lang } = useGarden();
+  const khNum = useKhNumerals(lang);
   const { wishes, message, setMessage, error, pending, submit } = useWishes({ code, initial, preview, t });
   return (
     <>
@@ -446,7 +449,7 @@ function Guestbook({ code, preview, initial }: { code: string; preview: boolean;
                 >
                   <p className="gd-green font-[Cormorant_Garamond] text-[0.95rem] font-semibold italic">{w.name}</p>
                   <p className="mt-1 line-clamp-6 flex-1 whitespace-pre-line text-[0.85rem] leading-7">{w.message}</p>
-                  <p className="mt-2 text-[0.68rem] opacity-55">{shortStamp(w.created_at, lang)}</p>
+                  <p className="mt-2 text-[0.68rem] opacity-55">{shortStamp(w.created_at, lang, khNum)}</p>
                 </motion.li>
               ))}
             </AnimatePresence>

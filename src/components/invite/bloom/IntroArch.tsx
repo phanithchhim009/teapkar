@@ -7,6 +7,7 @@ import { EASE, INTRO, SWAY } from "./animations/variants";
 import { useBloom } from "./BloomContext";
 import { dateParts } from "./date";
 import { IntroCluster } from "./FlowerArt";
+import { useKhNumerals } from "../numerals";
 
 type Props = { config: BloomConfig; date: string | null; monogram: React.ReactNode; onDone: () => void };
 
@@ -59,6 +60,7 @@ function Flowers({ corner, src }: { corner: "tl" | "br"; src: string }) {
 /** The ~7s "arch reveal" played once after the cover opens. Skippable; an uploaded MP4 can replace it. */
 export function IntroArch({ config, date, monogram, onDone }: Props) {
   const { t, lang } = useBloom();
+  const khNum = useKhNumerals(lang);
   const video = config.introVideo;
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -72,7 +74,7 @@ export function IntroArch({ config, date, monogram, onDone }: Props) {
     return () => clearTimeout(id);
   }, [video, config.introDuration, onDone]);
 
-  const parts = date ? dateParts(date, lang) : null;
+  const parts = date ? dateParts(date, lang, khNum) : null;
 
   return (
     <motion.div

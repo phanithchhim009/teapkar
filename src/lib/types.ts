@@ -181,6 +181,9 @@ export const gardenConfigSchema = z.object({
 });
 export type GardenConfig = z.infer<typeof gardenConfigSchema>;
 
+export const NUMERALS = ["kh", "latin"] as const;
+export type Numerals = (typeof NUMERALS)[number];
+
 export const eventConfigSchema = z.object({
   // Unknown values (e.g. a theme removed later) fall back to classic instead of breaking the page.
   theme: z.enum(THEMES).catch("classic").default("classic"),
@@ -204,6 +207,8 @@ export const eventConfigSchema = z.object({
   accountName: z.string().default(""),
   accountNumber: z.string().default(""),
   gallery: z.array(z.string()).default([]),
+  /** Number style on the Khmer page: Khmer numerals (២០២៦) or global (2026). Existing events default to Khmer. */
+  numerals: z.enum(NUMERALS).catch("kh").default("kh"),
   /** Birthdays: the age being celebrated ("turning 30"). Empty hides it. */
   age: z.number().int().min(1).max(150).nullable().catch(null).default(null),
   story: z.array(storyItemSchema).max(30).catch([]).default([]),

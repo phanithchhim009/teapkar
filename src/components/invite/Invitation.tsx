@@ -17,6 +17,7 @@ import { Lightbox, type Zoom } from "./Lightbox";
 import { ParentsGrid, weddingParents } from "./parents";
 import { AgeBadge, Balloons, CONFETTI } from "./party";
 import { LotusInvitation } from "./lotus/LotusInvitation";
+import { latinDigits, NumeralsProvider } from "./numerals";
 import { unoptimized } from "./media";
 import { Flourish, Reveal, SectionTitle } from "./Reveal";
 import { Rsvp } from "./Rsvp";
@@ -63,6 +64,14 @@ const AGENDA_ICONS: [RegExp, LucideIcon][] = [
 const agendaIcon = (name: string) => AGENDA_ICONS.find(([re]) => re.test(name))?.[1] ?? Sparkles;
 
 export function Invitation(props: Props) {
+  return (
+    <NumeralsProvider value={props.event.config.numerals}>
+      <ThemedInvitation {...props} />
+    </NumeralsProvider>
+  );
+}
+
+function ThemedInvitation(props: Props) {
   // Bloom, Lotus and Garden have their own component trees; classic and angkor share the one below.
   if (props.event.config.theme === "bloom") return <BloomInvitation {...props} />;
   if (props.event.config.theme === "lotus") return <LotusInvitation {...props} />;
@@ -90,6 +99,8 @@ function ClassicInvitation({ event, agenda, guest, wishes, initialLang, preview 
 
   const t = labelsFor(lang, event.type);
   const text = lang === "kh" ? event.text_kh : event.text_en;
+  // The date lines are typed by the host; with global numbers, Khmer digits in them show as 0-9 too.
+  const typedDate = (s: string) => (c.numerals === "latin" ? latinDigits(s) : s);
 
   useEffect(() => {
     if (preview || tracked.current) return;
@@ -399,7 +410,7 @@ function ClassicInvitation({ event, agenda, guest, wishes, initialLang, preview 
               )}
               {text.date_time && (
                 <motion.p {...enter(0.3)} className="text-sm leading-7">
-                  {text.date_time}
+                  {typedDate(text.date_time)}
                 </motion.p>
               )}
             </div>
@@ -477,8 +488,8 @@ function ClassicInvitation({ event, agenda, guest, wishes, initialLang, preview 
             <p className="whitespace-pre-line text-sm leading-7">{text.invitation_message}</p>
             <div className="divider" />
             <div>
-              <p className="text-sm font-semibold leading-7">{text.date_time}</p>
-              {text.lunar_date && <p className="text-xs leading-6">{text.lunar_date}</p>}
+              <p className="text-sm font-semibold leading-7">{typedDate(text.date_time)}</p>
+              {text.lunar_date && <p className="text-xs leading-6">{typedDate(text.lunar_date)}</p>}
             </div>
             <p className="flex items-start justify-center gap-1 text-sm leading-7">
               <MapPin size={16} className="mt-1.5 shrink-0" style={{ color: "var(--primary)" }} />

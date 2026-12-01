@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { EventConfig, LotusStory, ScheduleDay, StoryItem, Video } from "@/lib/types";
 import { diff } from "../Countdown";
 import { dateParts, khDigits, shortStamp } from "../bloom/date";
+import { useKhNumerals } from "../numerals";
 import type { InviteGuest } from "../Invitation";
 import type { Zoom } from "../Lightbox";
 import { unoptimized } from "../media";
@@ -129,7 +130,7 @@ function In({ play, from = "up", delay = 0, children }: { play: boolean; from?: 
 
 function DateRow({ iso }: { iso: string }) {
   const { lang, t } = useLotus();
-  const p = dateParts(iso, lang);
+  const p = dateParts(iso, lang, useKhNumerals(lang));
   const cells: [string, string][] = [
     [t.weekday, p.weekday.replace(/^ថ្ងៃ/, "")],
     [t.dayOfMonth, p.day],
@@ -305,12 +306,13 @@ export function LotusCountdown({ date, watermark }: { date: string; watermark: s
 
 export function Agenda({ title, agenda }: { title: string; agenda: ScheduleDay[] }) {
   const { t, lang } = useLotus();
+  const khNum = useKhNumerals(lang);
   return (
     <Section id="agenda" tone="night">
       <Heading>{title}</Heading>
       <div className="space-y-10">
         {agenda.map((day, i) => (
-          <Day key={day.id} label={`${t.dayN}${lang === "kh" ? khDigits(i + 1) : i + 1}${day.title ? ` · ${day.title}` : ""}`} day={day} />
+          <Day key={day.id} label={`${t.dayN}${khNum ? khDigits(i + 1) : i + 1}${day.title ? ` · ${day.title}` : ""}`} day={day} />
         ))}
       </div>
     </Section>
@@ -743,6 +745,7 @@ export function Messages({
 
 function Guestbook({ code, preview, initial }: { code: string; preview: boolean; initial: PublicWish[] }) {
   const { t, lang } = useLotus();
+  const khNum = useKhNumerals(lang);
   const { wishes, message, setMessage, error, pending, submit } = useWishes({ code, initial, preview, t });
   return (
     <>
@@ -776,7 +779,7 @@ function Guestbook({ code, preview, initial }: { code: string; preview: boolean;
             >
               <p className="lt-gold-soft font-semibold">{w.name}</p>
               <p className="mt-1 whitespace-pre-line text-sm leading-7">{w.message}</p>
-              <p className="mt-1 text-right text-[0.7rem] opacity-60">{shortStamp(w.created_at, lang)}</p>
+              <p className="mt-1 text-right text-[0.7rem] opacity-60">{shortStamp(w.created_at, lang, khNum)}</p>
             </motion.li>
           ))}
         </ul>

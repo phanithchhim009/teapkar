@@ -5,6 +5,7 @@ import { Rsvp } from "../../Rsvp";
 import { useWishes, type PublicWish } from "../../Wishes";
 import { Tx, useBloom } from "../BloomContext";
 import { shortStamp } from "../date";
+import { useKhNumerals } from "../../numerals";
 import { Reveal } from "../Reveal";
 import { Heading, Section } from "./Heading";
 
@@ -38,6 +39,7 @@ export function MessagesSection({ code, preview, wishes, rsvp }: Props) {
 
 function Guestbook({ code, preview, initial }: { code: string; preview: boolean; initial: PublicWish[] }) {
   const { t, lang } = useBloom();
+  const khNum = useKhNumerals(lang);
   const { wishes, message, setMessage, error, pending, submit } = useWishes({ code, initial, preview, t });
 
   return (
@@ -50,7 +52,7 @@ function Guestbook({ code, preview, initial }: { code: string; preview: boolean;
                 <p className="font-semibold leading-[1.8]">{w.name}</p>
                 <div className="my-1.5 h-px bg-white/50" />
                 <p className="whitespace-pre-line text-sm italic leading-[1.8]">{w.message}</p>
-                <p className="mt-1 text-right text-[0.7rem] opacity-80">{shortStamp(w.created_at, lang)}</p>
+                <p className="mt-1 text-right text-[0.7rem] opacity-80">{shortStamp(w.created_at, lang, khNum)}</p>
               </li>
             ))}
           </ul>

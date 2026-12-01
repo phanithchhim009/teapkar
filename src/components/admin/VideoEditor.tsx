@@ -22,7 +22,7 @@ export function VideoEditor({ value, onChange }: { value: Video[]; onChange: (v:
   return (
     <div className="space-y-4">
       <p className="text-sm text-neutral-500">
-        Upload a short clip (MP4 recommended, up to 50MB) or paste a YouTube link. Longer films are better on YouTube: they load faster for guests and
+        Upload a short clip (MP4 recommended, up to 100MB) or paste a YouTube link. Longer films are better on YouTube: they load faster for guests and
         don&apos;t use your storage. Background music pauses while a video plays.
       </p>
 
