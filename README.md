@@ -50,7 +50,7 @@ npm run dev
    | `SUPABASE_SERVICE_ROLE_KEY` | `service_role` key (keep secret) |
    | `ADMIN_PASSWORD` | your admin password (use a long one) |
    | `SESSION_SECRET` | `openssl rand -base64 32` |
-   | `NEXT_PUBLIC_SITE_URL` | e.g. `https://your-wedding.vercel.app` (used for guest links) |
+   | `NEXT_PUBLIC_SITE_URL` | e.g. `https://your-wedding.vercel.app` (fallback only: guest links use the domain you open the admin on) |
 
 5. Deploy, open `/admin`, customize the invitation, and add guests.
 
