@@ -40,7 +40,7 @@ npm run dev
 ## Deploy (Supabase Cloud + Vercel)
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. In **SQL Editor**, run the files in `supabase/migrations/` in order (`0001` → `0007`), then `supabase/seed.sql` for the default content. Delete the `demo2026` guest afterwards. You can also run `supabase link && supabase db push`.
+2. In **SQL Editor**, run the files in `supabase/migrations/` in order (`0001` → `0008`), then `supabase/seed.sql` for the default content. Delete the `demo2026` guest afterwards. You can also run `supabase link && supabase db push`.
 3. Push this repo to GitHub and import it into [Vercel](https://vercel.com).
 4. Set these environment variables in Vercel:
 
@@ -125,7 +125,7 @@ Sign in with an **empty username** and `ADMIN_PASSWORD` to manage everything as 
 - Every database read and write goes through server code using the service-role key. RLS is enabled with no public policies, so the anon key gives no access.
 - Guest codes are 8 random characters (about 47 bits). A link works as an unguessable token, so treat it like a password-less invite.
 - Each guest can post at most 5 wishes (enforced by a database trigger).
-- Uploads need a signed-in user: the server checks the file and hands the browser a one-time signed URL, and the file goes straight to Storage (this avoids Vercel's 4.5 MB request limit). The `media` bucket itself accepts only images, audio and short videos (no SVG), up to 100 MB per file.
+- Uploads need a signed-in user: the server checks the file and hands the browser a one-time signed URL, and the file goes straight to Storage (this avoids Vercel's 4.5 MB request limit). The `media` bucket itself accepts only images, audio and short videos (no SVG). Photos and music can be up to 30 MB per file, videos up to 50 MB.
 - Sign-in allows 10 failed attempts per IP every 15 minutes. Customer passwords are stored only as scrypt hashes. Every customer action and page checks the event belongs to that account. Sessions last 7 days; a customer's sessions end when their password is reset or the account is deleted; to sign out every device (including the owner), change `SESSION_SECRET`.
 
 ## Project layout

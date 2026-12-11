@@ -394,10 +394,12 @@ export async function saveAgenda(eventId: number, input: AgendaInput) {
   });
 }
 
-// Keep in sync with allowed_mime_types (0005_story_video.sql) and file_size_limit (0007_upload_100mb.sql) on the media bucket.
+// Keep in sync with allowed_mime_types (0005_story_video.sql) and file_size_limit (0008_upload_limits.sql) on the media bucket:
+// the bucket limit must be at least MAX_VIDEO_UPLOAD_MB.
 // SVG is deliberately excluded: it can carry script and the bucket is public.
 const ALLOWED_TYPES = /^(image\/(png|jpe?g|webp|gif|avif)|audio\/(mpeg|mp3|mp4|aac|ogg|wav|x-m4a)|video\/(mp4|webm|quicktime))$/;
-const MAX_UPLOAD_MB = 100;
+const MAX_UPLOAD_MB = 30;
+const MAX_VIDEO_UPLOAD_MB = 50;
 
 /**
  * Returns a one-time URL the browser uploads the file to directly. Uploading through a server action
@@ -406,7 +408,8 @@ const MAX_UPLOAD_MB = 100;
 export async function createUpload(file: { name: string; type: string; size: number }) {
   return userAction(async () => {
     if (!ALLOWED_TYPES.test(file.type)) throw new Error(`Unsupported file type: ${file.type || "unknown"}`);
-    if (file.size > MAX_UPLOAD_MB * 1024 * 1024) throw new Error(`File too large (max ${MAX_UPLOAD_MB}MB)`);
+    const maxMb = file.type.startsWith("video/") ? MAX_VIDEO_UPLOAD_MB : MAX_UPLOAD_MB;
+    if (file.size > maxMb * 1024 * 1024) throw new Error(`File too large (max ${maxMb}MB)`);
     const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
     const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const bucket = db().storage.from(MEDIA_BUCKET);
