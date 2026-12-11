@@ -309,7 +309,8 @@ body {
   color: #f1e9d4;
 }
 
-/* Shimmering gold lettering (on dark or photo backgrounds). */
+/* Gold gradient lettering (on dark or photo backgrounds). No shimmer animation: repainting every
+   gold heading each frame made phones, especially Facebook/Messenger's browser, stutter. */
 .theme-lotus .lt-gold {
   display: inline-block;
   padding-block: 0.08em;
@@ -321,7 +322,6 @@ body {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
-  animation: lt-shimmer 7s linear infinite;
 }
 /* Deeper gold for cream backgrounds, where pale gold would vanish. */
 .theme-lotus .lt-gold-ink {
@@ -332,16 +332,11 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: lt-shimmer 9s linear infinite;
 }
 .theme-lotus .lt-gold-soft { color: var(--lt-gold-light); }
 /* Inline-block keeps the gradient as wide as the text; block-level tags still need their own line. */
 .theme-lotus :is(p, h1, h2, h3).lt-gold,
 .theme-lotus :is(p, h1, h2, h3).lt-gold-ink { display: block; }
-@keyframes lt-shimmer {
-  from { background-position: 0% 50%; }
-  to { background-position: 220% 50%; }
-}
 
 /* The envelope's name card. */
 .theme-lotus .lt-card {
@@ -434,8 +429,6 @@ body {
 .theme-lotus .lt-noscroll::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-lotus .lt-gold,
-  .theme-lotus .lt-gold-ink,
   .theme-lotus .lt-marquee,
   .theme-lotus .lt-flame,
   .theme-lotus .lt-glow { animation: none; }

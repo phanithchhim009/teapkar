@@ -50,7 +50,8 @@ export function Envelope({ title, subtitle, hosts, monogram, background, greetin
   return (
     <motion.section
       className="fixed inset-0 z-50 mx-auto flex max-w-[480px] flex-col items-center justify-center overflow-hidden bg-[#121310] px-6"
-      exit={{ opacity: 0, filter: "blur(8px)" }}
+      // Opacity only: a full-screen blur here stalls in-app browsers (Facebook, Messenger).
+      exit={{ opacity: 0 }}
       transition={{ duration: 0.8, ease: "easeInOut" }}
     >
       {/* Blurred, darkened couple photo behind everything. */}

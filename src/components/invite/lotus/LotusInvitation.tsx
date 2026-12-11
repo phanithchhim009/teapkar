@@ -160,7 +160,8 @@ export function LotusInvitation({ event, agenda, guest, wishes, initialLang, pre
         <div lang={lang === "kh" ? "km" : "en"} className="invite theme-lotus min-h-dvh bg-[#0d0e0a]" style={vars}>
           {c.music && <audio ref={audio} src={c.music} loop preload="none" />}
 
-          <div className="relative mx-auto min-h-dvh max-w-[480px] overflow-hidden shadow-2xl">
+          {/* Hidden (not unmounted) under the cover: painting the page behind the envelope made the opening freeze on phones. */}
+          <div className={`relative mx-auto min-h-dvh max-w-[480px] overflow-hidden shadow-2xl ${opened ? "" : "invisible"}`}>
             <Hero
               play={opened}
               photo={hero}

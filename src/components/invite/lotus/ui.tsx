@@ -52,7 +52,7 @@ export function Reveal({
   );
 }
 
-/** Gold gradient lettering with a slow shimmer. */
+/** Gold gradient lettering. */
 export function Gold({ as: Tag = "span", className = "", children }: { as?: "span" | "p" | "h1" | "h2" | "h3"; className?: string; children: React.ReactNode }) {
   return <Tag className={`lt-gold ${className}`}>{children}</Tag>;
 }
