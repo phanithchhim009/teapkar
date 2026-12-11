@@ -123,6 +123,10 @@ export const lotusConfigSchema = z.object({
   altHostB: z.string().default(""),
   story: z.array(lotusStorySchema).catch([]).default([]),
   water: z.boolean().catch(true).default(true),
+  /** Printed-card look: gold Bayon face on the cover and at the end, gold sparkles, arched name frame, guest name plate. */
+  cardStyle: z.boolean().catch(false).default(false),
+  /** Transparent picture of a Bayon face for the printed-card style. Empty: the drawn gold face. */
+  faceImage: z.string().default(""),
   /** A Google Maps embed link, or the whole <iframe> snippet from Share → Embed a map. */
   mapEmbed: z.string().default(""),
   kh: lotusTextSchema.catch(emptyLotusText).default(emptyLotusText),
@@ -146,6 +150,13 @@ export const LOTUS_PALETTES: { id: string; name: string; colors: LotusColors; te
     name: "Cherry",
     colors: { olive: "#8c1c35", night: "#2b0b14", cream: "#fbefea", gold: "#d9b768", goldLight: "#f7e6ad", goldDeep: "#a27a2c" },
     textColor: "#5e1a2b",
+  },
+  {
+    // Soft raspberry like a gold-foil printed card: lighter cherry, deep berry instead of near-black, bright foil gold.
+    id: "lightcherry",
+    name: "Light cherry",
+    colors: { olive: "#9a3a5e", night: "#561a33", cream: "#fdf1f3", gold: "#e6c25a", goldLight: "#fbeaa5", goldDeep: "#a8801e" },
+    textColor: "#6e2342",
   },
 ];
 

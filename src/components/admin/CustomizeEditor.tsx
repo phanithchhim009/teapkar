@@ -429,6 +429,12 @@ export function CustomizeEditor({ initial, agenda }: { initial: EventData; agend
                   <MediaUpload label="Couple photo (scalloped gold frame)" value={data.config.lotus.couplePhoto} onChange={(v) => lcfg("couplePhoto", v)} />
                   <MediaUpload label="Water scene (tap to float a lotus)" value={data.config.lotus.waterPhoto} onChange={(v) => lcfg("waterPhoto", v)} />
                   <MediaUpload label="Monogram (transparent PNG, replaces the names on the card)" value={data.config.lotus.monogram} onChange={(v) => lcfg("monogram", v)} />
+                  <MediaUpload
+                    label="Bayon face picture (printed-card style)"
+                    hint="A transparent PNG works best. Empty: the drawn gold face."
+                    value={data.config.lotus.faceImage}
+                    onChange={(v) => lcfg("faceImage", v)}
+                  />
                 </div>
                 <LotusStoryEditor value={data.config.lotus.story} onChange={(v) => lcfg("story", v)} />
               </div>
@@ -633,6 +639,12 @@ function LotusOptions({
         <Select value={l.water ? "on" : "off"} onChange={(e) => set("water", e.target.value === "on")}>
           <option value="on">Shown</option>
           <option value="off">Hidden</option>
+        </Select>
+      </Field>
+      <Field label="Printed-card style" hint="A card cover that opens from the side like a book, Bayon face on the cover and at the end (no candles), gold sparkles, names in a gold arch, guest name on a plate. Pairs well with Light cherry.">
+        <Select value={l.cardStyle ? "on" : "off"} onChange={(e) => set("cardStyle", e.target.value === "on")}>
+          <option value="on">On</option>
+          <option value="off">Off</option>
         </Select>
       </Field>
     </div>

@@ -16,7 +16,7 @@ import { Rsvp } from "../Rsvp";
 import { Story as StoryTimeline } from "../Story";
 import { Videos } from "../Videos";
 import { useWishes, type PublicWish } from "../Wishes";
-import { Candle, CornerFlourish, GoldRule, LotusIcon, ScallopPhoto } from "./Art";
+import { ArchFrame, Candle, CornerFlourish, GoldRule, LotusIcon, NamePlate, ScallopPhoto, TempleFace } from "./Art";
 import { CORNERS } from "./Envelope";
 import { EASE, Gold, Heading, Reveal, Section, useLotus } from "./ui";
 
@@ -35,8 +35,11 @@ export function Hero({
   dateText,
   location,
   play,
+  card = false,
 }: {
   play: boolean;
+  /** Printed-card look: names inside a gold arch, guest name on a plate. */
+  card?: boolean;
   photo: string;
   title: string;
   hosts: Hosts;
@@ -67,35 +70,34 @@ export function Hero({
             {title}
           </Gold>
         </In>
-        <In play={play} from="zoom" delay={0.25}>
-          <LotusIcon className="mx-auto my-1 h-7 w-12 text-[var(--lt-gold)]" />
-        </In>
-        <In play={play} delay={0.4}>
-          <Gold as="p" className="font-title text-[1.9rem] leading-[1.75]">
-            {hosts[0]}
-          </Gold>
-          {hosts[1] && (
-            <>
-              <GoldRule className="mx-auto h-3 w-32 text-[var(--lt-gold)]" />
-              <Gold as="p" className="font-title text-[1.9rem] leading-[1.75]">
-                {hosts[1]}
-              </Gold>
-            </>
-          )}
-        </In>
-        {altHosts && (
-          <In play={play} from="fade" delay={0.7}>
-            <p className="mt-1 font-[Great_Vibes] text-[1.7rem] text-[#f8efd8] drop-shadow">{altHosts}</p>
+        {card ? (
+          <In play={play} from="zoom" delay={0.25}>
+            <div className="relative mx-auto mt-2 flex aspect-[240/234] w-[min(92%,21rem)] flex-col items-center justify-end pb-[11%]">
+              <ArchFrame className="absolute inset-0 h-full w-full text-[var(--lt-gold)]" />
+              <HeroNames play={play} hosts={hosts} altHosts={altHosts} />
+            </div>
           </In>
+        ) : (
+          <HeroNames play={play} hosts={hosts} altHosts={altHosts} />
         )}
       </div>
 
       <div className="relative w-full">
         <In play={play} from="fade">
           <p className="text-sm text-[#f3ead3]/90">{greeting}</p>
-          <p className="font-title mb-4 mt-1 text-lg leading-[1.9]" style={{ color: "var(--guest)" }}>
-            {guestName}
-          </p>
+          {card ? (
+            <div className="mb-4 mt-2">
+              <NamePlate>
+                <p className="font-title text-lg leading-[1.9]" style={{ color: "var(--guest)" }}>
+                  {guestName}
+                </p>
+              </NamePlate>
+            </div>
+          ) : (
+            <p className="font-title mb-4 mt-1 text-lg leading-[1.9]" style={{ color: "var(--guest)" }}>
+              {guestName}
+            </p>
+          )}
         </In>
         {date && (
           <In play={play} delay={0.15}>
@@ -114,6 +116,35 @@ export function Hero({
         )}
       </div>
     </section>
+  );
+}
+
+/** Lotus, the hosts' names with a gold rule between them, and the optional names in script. */
+function HeroNames({ play, hosts, altHosts }: { play: boolean; hosts: Hosts; altHosts: string }) {
+  return (
+    <>
+      <In play={play} from="zoom" delay={0.25}>
+        <LotusIcon className="mx-auto my-1 h-7 w-12 text-[var(--lt-gold)]" />
+      </In>
+      <In play={play} delay={0.4}>
+        <Gold as="p" className="font-title text-[1.9rem] leading-[1.75]">
+          {hosts[0]}
+        </Gold>
+        {hosts[1] && (
+          <>
+            <GoldRule className="mx-auto h-3 w-32 text-[var(--lt-gold)]" />
+            <Gold as="p" className="font-title text-[1.9rem] leading-[1.75]">
+              {hosts[1]}
+            </Gold>
+          </>
+        )}
+      </In>
+      {altHosts && (
+        <In play={play} from="fade" delay={0.7}>
+          <p className="mt-1 font-[Great_Vibes] text-[1.7rem] text-[#f8efd8] drop-shadow">{altHosts}</p>
+        </In>
+      )}
+    </>
   );
 }
 
@@ -790,21 +821,42 @@ function Guestbook({ code, preview, initial }: { code: string; preview: boolean;
 
 /* ---------------------------------------------------------------- Thank you */
 
-export function Thanks({ title, message, apology, hosts }: { title: string; message: string; apology: string; hosts: Hosts }) {
+export function Thanks({
+  title,
+  message,
+  apology,
+  hosts,
+  card = false,
+  faceImage = "",
+}: {
+  title: string;
+  message: string;
+  apology: string;
+  hosts: Hosts;
+  /** Printed-card look: no candles; the Bayon face sits above the names. */
+  card?: boolean;
+  faceImage?: string;
+}) {
   const { t } = useLotus();
   const heights = [54, 64, 72, 64, 54];
   return (
     <Section tone="night" className="pb-24 text-center">
-      <Reveal from="fade" className="mb-6 flex items-end justify-center gap-4">
-        {heights.map((h, i) => (
-          <Candle key={i} height={h} delay={i * 0.37} />
-        ))}
-      </Reveal>
+      {!card && (
+        <Reveal from="fade" className="mb-6 flex items-end justify-center gap-4">
+          {heights.map((h, i) => (
+            <Candle key={i} height={h} delay={i * 0.37} />
+          ))}
+        </Reveal>
+      )}
       <Heading>{title || t.gratitudeLetter}</Heading>
       {message && <Letter title={t.gratitudeLetter}>{message}</Letter>}
       {apology && <Letter title={t.apologyLetter}>{apology}</Letter>}
       <Reveal className="mt-10">
-        <LotusIcon className="mx-auto h-7 w-12 text-[var(--lt-gold)]" />
+        {card ? (
+          <TempleFace id="lt-thanks-face" src={faceImage} ink="var(--lt-night)" className={`mx-auto w-auto ${faceImage ? "h-44" : "h-32"}`} />
+        ) : (
+          <LotusIcon className="mx-auto h-7 w-12 text-[var(--lt-gold)]" />
+        )}
         <Gold as="p" className="font-title mt-2 text-xl leading-[1.9]">
           {hosts.join(" & ")}
         </Gold>

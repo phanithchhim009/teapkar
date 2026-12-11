@@ -5,7 +5,7 @@ import { Invitation } from "@/components/invite/Invitation";
 import { demoAgenda, demoBirthday, demoEvent, demoWishes } from "@/lib/demo";
 import { THEMES, type Theme } from "@/lib/types";
 
-type Props = { params: Promise<{ theme: string }>; searchParams: Promise<{ lang?: string; palette?: string; type?: string }> };
+type Props = { params: Promise<{ theme: string }>; searchParams: Promise<{ lang?: string; palette?: string; type?: string; card?: string }> };
 
 const isTheme = (t: string): t is Theme => (THEMES as readonly string[]).includes(t);
 
@@ -25,11 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** Public sample invitation for each style. Runs in preview mode, so RSVPs and wishes are never saved. */
 export default async function DemoPage({ params, searchParams }: Props) {
   const { theme } = await params;
-  const { lang, palette, type } = await searchParams;
+  const { lang, palette, type, card } = await searchParams;
   if (!isTheme(theme)) notFound();
   // `?type=birthday` shows the birthday sample instead of the wedding.
   const { event, agenda, wishes } =
-    type === "birthday" ? await demoBirthday(theme) : { event: await demoEvent(theme, palette), agenda: demoAgenda, wishes: demoWishes };
+    type === "birthday" ? await demoBirthday(theme) : { event: await demoEvent(theme, palette, card === "1"), agenda: demoAgenda, wishes: demoWishes };
   return (
     <>
       <FontLinks config={event.config} />

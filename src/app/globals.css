@@ -428,6 +428,27 @@ body {
 .theme-lotus .lt-noscroll { scrollbar-width: none; }
 .theme-lotus .lt-noscroll::-webkit-scrollbar { display: none; }
 
+/* Printed-card style: scattered gold-foil sparkles on the cover and the coloured sections. The tile is a mask filled
+   with the palette gold. Static, so it costs one paint. */
+.theme-lotus {
+  --lt-sparkle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M20 19L21 23L25 24L21 25L20 29L19 25L15 24L19 23ZM92 11L92.6 13.4L95 14L92.6 14.6L92 17L91.4 14.6L89 14L91.4 13.4ZM138 40L139.2 44.8L144 46L139.2 47.2L138 52L136.8 47.2L132 46L136.8 44.8ZM58 66.8L58.64 69.36L61.2 70L58.64 70.64L58 73.2L57.36 70.64L54.8 70L57.36 69.36ZM12 108.5L12.7 111.3L15.5 112L12.7 112.7L12 115.5L11.3 112.7L8.5 112L11.3 111.3ZM104 93.5L104.9 97.1L108.5 98L104.9 98.9L104 102.5L103.1 98.9L99.5 98L103.1 97.1ZM150 125L150.6 127.4L153 128L150.6 128.6L150 131L149.4 128.6L147 128L149.4 127.4ZM66 136.5L67.1 140.9L71.5 142L67.1 143.1L66 147.5L64.9 143.1L60.5 142L64.9 140.9ZM128 3.6L128.48 5.52L130.4 6L128.48 6.48L128 8.4L127.52 6.48L125.6 6L127.52 5.52Z'/%3E%3Ccircle cx='44' cy='40' r='1.2'/%3E%3Ccircle cx='118' cy='70' r='1.1'/%3E%3Ccircle cx='30' cy='150' r='1'/%3E%3Ccircle cx='84' cy='124' r='1.3'/%3E%3Ccircle cx='150' cy='92' r='1'/%3E%3Ccircle cx='8' cy='70' r='1.2'/%3E%3Ccircle cx='110' cy='150' r='1.1'/%3E%3Ccircle cx='76' cy='36' r='0.9'/%3E%3C/svg%3E");
+}
+.theme-lotus.lt-cardstyle section:is(.lt-olive, .lt-deep, .lt-night) { isolation: isolate; }
+.theme-lotus.lt-cardstyle section:is(.lt-olive, .lt-deep, .lt-night)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.theme-lotus.lt-cardstyle section:is(.lt-olive, .lt-deep, .lt-night)::before,
+.theme-lotus .lt-sparkles {
+  pointer-events: none;
+  background-color: var(--lt-gold);
+  -webkit-mask: var(--lt-sparkle) 0 0 / 160px 160px repeat;
+  mask: var(--lt-sparkle) 0 0 / 160px 160px repeat;
+  opacity: 0.5;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .theme-lotus .lt-marquee,
   .theme-lotus .lt-flame,

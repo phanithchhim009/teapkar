@@ -13,6 +13,7 @@ import { Lightbox, type Zoom } from "../Lightbox";
 import { weddingParents } from "../parents";
 import type { PublicWish } from "../Wishes";
 import { LotusIcon } from "./Art";
+import { BookCover } from "./Book";
 import { Envelope } from "./Envelope";
 import { Agenda, Couple, Family, Films, Gallery, Gift, Hero, LotusCountdown, Location, Messages, Story, Thanks, Timeline, Water } from "./sections";
 import { LotusProvider } from "./ui";
@@ -36,6 +37,9 @@ export function LotusInvitation({ event, agenda, guest, wishes, initialLang, pre
   const l = c.lotus;
   const [lang, setLang] = useState<Lang>(initialLang);
   const [opened, setOpened] = useState(false);
+  // The book cover uncovers the page while it swings, so the page shows from the tap, before `opened`.
+  const [revealed, setRevealed] = useState(false);
+  const shown = opened || revealed;
   const [playing, setPlaying] = useState(false);
   const [zoom, setZoom] = useState<Zoom>(null);
   const zoomOne = (src: string) => setZoom({ images: [src], index: 0 });
@@ -157,13 +161,14 @@ export function LotusInvitation({ event, agenda, guest, wishes, initialLang, pre
   return (
     <MotionConfig reducedMotion="user">
       <LotusProvider value={{ lang, t }}>
-        <div lang={lang === "kh" ? "km" : "en"} className="invite theme-lotus min-h-dvh bg-[#0d0e0a]" style={vars}>
+        <div lang={lang === "kh" ? "km" : "en"} className={`invite theme-lotus min-h-dvh bg-[#0d0e0a] ${l.cardStyle ? "lt-cardstyle" : ""}`} style={vars}>
           {c.music && <audio ref={audio} src={c.music} loop preload="none" />}
 
           {/* Hidden (not unmounted) under the cover: painting the page behind the envelope made the opening freeze on phones. */}
-          <div className={`relative mx-auto min-h-dvh max-w-[480px] overflow-hidden shadow-2xl ${opened ? "" : "invisible"}`}>
+          <div className={`relative mx-auto min-h-dvh max-w-[480px] overflow-hidden shadow-2xl ${shown ? "" : "invisible"}`}>
             <Hero
-              play={opened}
+              play={shown}
+              card={l.cardStyle}
               photo={hero}
               title={text.main_title}
               hosts={hosts}
@@ -203,7 +208,7 @@ export function LotusInvitation({ event, agenda, guest, wishes, initialLang, pre
                 rsvp={showRsvp ? { status: guest.rsvp_status, count: guest.rsvp_count } : null}
               />
             )}
-            <Thanks title={text.gratitude_title} message={text.gratitude_message} apology={extra.apology} hosts={hosts} />
+            <Thanks title={text.gratitude_title} message={text.gratitude_message} apology={extra.apology} hosts={hosts} card={l.cardStyle} faceImage={l.faceImage} />
           </div>
 
           {/* ---------- Floating controls ---------- */}
@@ -251,7 +256,23 @@ export function LotusInvitation({ event, agenda, guest, wishes, initialLang, pre
           </AnimatePresence>
 
           <AnimatePresence>
-            {!opened && (
+            {!opened && l.cardStyle && (
+              <BookCover
+                key="book"
+                title={text.main_title}
+                subtitle={lang === "kh" ? event.text_en.main_title : ""}
+                hosts={hosts}
+                greeting={text.subtitle || t.dear}
+                guestName={guest.name}
+                faceImage={l.faceImage}
+                onOpen={() => {
+                  startMusic();
+                  setRevealed(true);
+                }}
+                onDone={() => setOpened(true)}
+              />
+            )}
+            {!opened && !l.cardStyle && (
               <Envelope
                 key="cover"
                 title={text.main_title}

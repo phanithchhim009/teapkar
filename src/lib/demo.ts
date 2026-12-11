@@ -12,9 +12,10 @@ async function demoQr(label: string) {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-/** `palette` picks a Lotus colour set (e.g. "cherry"); other styles ignore it. */
-export async function demoEvent(theme: Theme, palette?: string): Promise<EventData> {
+/** `palette` picks a Lotus colour set (e.g. "cherry") and `card` turns on its printed-card style; other styles ignore both. */
+export async function demoEvent(theme: Theme, palette?: string, card = false): Promise<EventData> {
   const lotusPalette = theme === "lotus" ? LOTUS_PALETTES.find((p) => p.id === palette) : undefined;
+  const lotusCard = theme === "lotus" && card;
   return {
     id: 0,
     type: "wedding",
@@ -25,7 +26,8 @@ export async function demoEvent(theme: Theme, palette?: string): Promise<EventDa
     config: eventConfigSchema.parse({
       theme,
       ...THEME_PRESETS[theme],
-      ...(lotusPalette && { textColor: lotusPalette.textColor, lotus: lotusPalette.colors }),
+      ...(lotusPalette && { textColor: lotusPalette.textColor }),
+      ...((lotusPalette || lotusCard) && { lotus: { ...lotusPalette?.colors, ...(lotusCard && { cardStyle: true, faceImage: `${D}/bayon.webp` }) } }),
       coverBackground: `${D}/cover.webp`,
       mapUrl: "https://maps.app.goo.gl/9Wh42r1JEXaL6PXJ9",
       qrUsd: await demoQr("USD"),

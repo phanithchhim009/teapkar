@@ -145,6 +145,165 @@ export function ScallopPhoto({ src, alt = "", id }: { src: string; alt?: string;
   );
 }
 
+/**
+ * Gold-foil Bayon face (the serene crowned faces of the Bayon temple) on a lotus pedestal. The face is solid gold and the
+ * features are cut out in `ink`, like foil stamped on card. `id` keeps the gradient unique when it appears twice.
+ */
+export function BayonFace({ id, ink = "var(--lt-olive)", className }: { id: string; ink?: string; className?: string }) {
+  const gold = `url(#${id}-g)`;
+  const ear = (
+    <>
+      <path d="M59 110C47 106 40 114 41 128C42 144 44 158 44 174C44 190 48 200 55 201C61 202 64 194 63 184L61 148Z" />
+      <circle cx="55" cy="208" r="4.5" />
+      <path d="M55 213C59 218 59 224 55 229C51 224 51 218 55 213Z" />
+    </>
+  );
+  return (
+    <svg viewBox="0 0 200 252" className={className} aria-hidden>
+      <defs>
+        <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="var(--lt-gold-light)" />
+          <stop offset="0.35" stopColor="var(--lt-gold)" />
+          <stop offset="0.6" stopColor="var(--lt-gold-light)" />
+          <stop offset="1" stopColor="var(--lt-gold-deep)" />
+        </linearGradient>
+      </defs>
+      <g fill={gold} stroke={ink} strokeWidth={1.4} strokeLinejoin="round">
+        {/* Crown: lotus-bud finial over a stepped tower. */}
+        <path d="M100 3C106 11 108 19 100 29C92 19 94 11 100 3Z" />
+        <path d="M90 29H110L113 39H87Z" />
+        <path d="M85 39H115Q120 45 117 51H83Q80 45 85 39Z" />
+        <path d="M79 51H121Q127 58 124 65H76Q73 58 79 51Z" />
+        <path d="M71 65H129Q137 73 133 81H67Q63 73 71 65Z" />
+        {/* Long ears with earrings, under the face. */}
+        <g>{ear}</g>
+        <g transform="translate(200 0) scale(-1 1)">{ear}</g>
+        <path d="M54 100C50 128 52 155 60 177C68 199 84 212 100 213C116 212 132 199 140 177C148 155 150 128 146 100Z" />
+        {/* Diadem. */}
+        <path d="M52 106Q100 80 148 106L147 90Q100 64 53 90Z" />
+      </g>
+      <g fill={gold} stroke={ink} strokeWidth={1.2} strokeLinejoin="round">
+        <path d="M56 89L59 72L67 85Z" />
+        <path d="M68 82L72 64L79 79Z" />
+        <path d="M81 76L86 59L92 75Z" />
+        <path d="M144 89L141 72L133 85Z" />
+        <path d="M132 82L128 64L121 79Z" />
+        <path d="M119 76L114 59L108 75Z" />
+        <path d="M100 60C107 68 107 78 100 86C93 78 93 68 100 60Z" />
+      </g>
+      <g fill="none" stroke={ink} strokeLinecap="round" strokeLinejoin="round">
+        <g fill={ink} stroke="none">
+          {[66, 77, 88, 112, 123, 134].map((x, i) => (
+            <circle key={x} cx={x} cy={[94, 90, 87.5][i < 3 ? i : 5 - i]} r={1.5} />
+          ))}
+          {[84, 92, 100, 108, 116].map((x) => (
+            <circle key={x} cx={x} cy={73} r={1.2} />
+          ))}
+          <circle cx="90" cy="58" r="1.1" />
+          <circle cx="100" cy="58" r="1.1" />
+          <circle cx="110" cy="58" r="1.1" />
+          <circle cx="100" cy="45" r="1" />
+        </g>
+        <g strokeWidth={1.6}>
+          <path d="M52 120C47 125 47 135 50 143M50 166C49 177 50 187 54 193" />
+          <path d="M148 120C153 125 153 135 150 143M150 166C151 177 150 187 146 193" />
+        </g>
+        {/* Brows that flow into the nose, as carved at the Bayon. */}
+        <g strokeWidth={2.4}>
+          <path d="M60 117C69 107 86 106 97 113C96 126 93 138 88 149" />
+          <path d="M140 117C131 107 114 106 103 113C104 126 107 138 112 149" />
+        </g>
+        <path d="M67 122C75 117 86 117 93 122M133 122C125 117 114 117 107 122" strokeWidth={1.3} opacity={0.8} />
+        {/* Downcast eyes. */}
+        <g fill={ink} stroke="none">
+          <path d="M64 127C73 120 87 120 95 128C86 132 73 132 64 127Z" />
+          <path d="M136 127C127 120 113 120 105 128C114 132 127 132 136 127Z" />
+          <ellipse cx="92" cy="160" rx="3.4" ry="1.7" />
+          <ellipse cx="108" cy="160" rx="3.4" ry="1.7" />
+        </g>
+        <path d="M86 149C77 153 78 162 87 162C92 166 108 166 113 162C122 162 123 153 114 149" strokeWidth={2} />
+        {/* The smile of Angkor. */}
+        <path d="M77 176C86 169 95 169 100 172C105 169 114 169 123 176C114 179 107 180 100 179C93 180 86 179 77 176Z" fill={ink} fillOpacity={0.35} strokeWidth={1.4} />
+        <path d="M70 170C72 175 75 178 79 178C89 184 111 184 121 178C125 178 128 175 130 170" strokeWidth={2.2} />
+        <path d="M83 186C91 195 109 195 117 186" strokeWidth={1.6} />
+        <path d="M93 202C97 204.5 103 204.5 107 202" strokeWidth={1.4} />
+        <path d="M82 157C75 164 73 170 74 175M118 157C125 164 127 170 126 175" strokeWidth={1.2} opacity={0.7} />
+      </g>
+      {/* Lotus pedestal. */}
+      <g fill={gold} stroke={ink} strokeWidth={1.3} strokeLinejoin="round">
+        <path d="M100 216C110 225 110 238 100 247C90 238 90 225 100 216Z" />
+        <path d="M97 246C86 240 80 230 79 219C90 223 97 232 97 246Z" />
+        <path d="M103 246C114 240 120 230 121 219C110 223 103 232 103 246Z" />
+        <path d="M93 247C78 245 66 238 60 227C74 228 86 235 93 247Z" />
+        <path d="M107 247C122 245 134 238 140 227C126 228 114 235 107 247Z" />
+      </g>
+      <path d="M48 249H152" stroke={gold} strokeWidth={2} />
+    </svg>
+  );
+}
+
+/** The event's uploaded Bayon picture (transparent PNG) when there is one, otherwise the drawn gold face. */
+export function TempleFace({ id, src, ink, className }: { id: string; src: string; ink?: string; className: string }) {
+  return src ? <img src={src} alt="" className={`${className} object-contain`} draggable={false} /> : <BayonFace id={id} ink={ink} className={className} />;
+}
+
+/** Half of the arch outline (left side), mirrored for the right. Onion-dome arch like the name frame on a Khmer printed card. */
+const ARCH = "M44 240C41 232 40 226 40 218V128C40 98 68 82 92 70C106 62 116 52 120 38";
+
+/** Gold ogee arch with a flame finial and curled feet, drawn behind the couple's names. */
+export function ArchFrame({ className }: { className?: string }) {
+  const half = (
+    <>
+      <path d={ARCH} strokeWidth={2} />
+      <path d={ARCH} strokeWidth={0.9} transform="translate(120 128) scale(0.9) translate(-120 -128)" opacity={0.8} />
+      {/* Curled foot. */}
+      <path d="M44 240C40 248 30 250 25 244C21 238 26 231 32 234C36 236 35 241 31 241" strokeWidth={1.6} />
+      <path d="M40 134C30 130 24 120 28 112C32 106 39 109 38 115" strokeWidth={1.3} />
+      <circle cx="60" cy="96" r="1.6" fill="currentColor" stroke="none" />
+      <circle cx="50" cy="180" r="1.4" fill="currentColor" stroke="none" />
+    </>
+  );
+  return (
+    <svg viewBox="0 18 240 234" fill="none" stroke="currentColor" strokeLinecap="round" className={className} aria-hidden>
+      <g>{half}</g>
+      <g transform="translate(240 0) scale(-1 1)">{half}</g>
+      {/* Finial: flame on a small crown, with leaves. */}
+      <g transform="translate(0 19)" fill="currentColor" stroke="none">
+        <path d="M120 0C126 6 127 12 120 19C113 12 114 6 120 0Z" />
+        <path d="M120 19C112 18 106 13 104 7C111 7 117 11 120 19ZM120 19C128 18 134 13 136 7C129 7 123 11 120 19Z" opacity={0.85} />
+      </g>
+    </svg>
+  );
+}
+
+/** A gold name plate with pointed, scrolled ends, like the blank line for the guest's name on a printed card. */
+export function NamePlate({ children }: { children: React.ReactNode }) {
+  const end = (flip: boolean) => (
+    <svg
+      viewBox="0 0 22 44"
+      preserveAspectRatio="none"
+      className={`w-5 shrink-0 text-[var(--lt-gold)] ${flip ? "-scale-x-100" : ""}`}
+      fill="none"
+      stroke="currentColor"
+      aria-hidden
+    >
+      <path d="M22 1.5H14C9 1.5 6 10 1.5 22C6 34 9 42.5 14 42.5H22" strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
+      <path d="M22 6H15.5C12 6 10 13 7 22C10 31 12 38 15.5 38H22" strokeWidth={0.8} opacity={0.7} vectorEffect="non-scaling-stroke" />
+      <path d="M10 22l2.5-3 2.5 3-2.5 3z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+  return (
+    <div className="mx-auto flex max-w-[22rem] items-stretch justify-center">
+      {end(false)}
+      <div className="relative flex min-h-11 items-center border-y-[1.5px] border-[var(--lt-gold)] px-4">
+        <span aria-hidden className="absolute inset-x-0 inset-y-[3.5px] border-y border-[var(--lt-gold)]/60" />
+        {children}
+      </div>
+      {end(true)}
+    </div>
+  );
+}
+
 /** A lit candle; the flame flickers via the .lt-flame CSS animation. */
 export function Candle({ height = 64, delay = 0 }: { height?: number; delay?: number }) {
   return (
