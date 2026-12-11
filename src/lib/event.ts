@@ -18,10 +18,20 @@ export const wishesTag = (eventId: number) => `wishes:${eventId}`;
 
 // Event, agenda and approved wishes change rarely; cache them per event and bust via revalidateTag in admin actions.
 // The raw row is cached and parsed per request, so schema defaults added later reach events cached before them.
+// The row also refreshes every 5 minutes so edits made straight in the database (SQL editor, scripts) show up.
+// Bump EVENT_CACHE_VERSION to drop every cached row on the next deploy.
+const EVENT_CACHE_VERSION = "2";
 export async function getEvent(eventId: number): Promise<EventData | null> {
-  const row = await unstable_cache(() => fetchEventRow(eventId), ["event-row", String(eventId)], {
+  const row = await unstable_cache(() => fetchEventRow(eventId), ["event-row", EVENT_CACHE_VERSION, String(eventId)], {
     tags: [eventTag(eventId)],
+    revalidate: 300,
   })();
+  return row ? toEventData(row) : null;
+}
+
+/** Uncached read for the admin editors, so saving never writes an older cached copy over newer data. */
+export async function getEventFresh(eventId: number): Promise<EventData | null> {
+  const row = await fetchEventRow(eventId);
   return row ? toEventData(row) : null;
 }
 export function getAgenda(eventId: number) {

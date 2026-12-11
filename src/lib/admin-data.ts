@@ -1,7 +1,7 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { canAccessEvent, requireUser, type User } from "./auth";
-import { getEvent } from "./event";
+import { getEventFresh } from "./event";
 import { db } from "./supabase/server";
 import type { EventData, EventSummary, Guest, Wish } from "./types";
 
@@ -91,7 +91,7 @@ export async function requireEvent(param: string): Promise<EventData> {
   const id = Number(param);
   if (!Number.isInteger(id) || id <= 0) notFound();
   if (!(await canAccessEvent(user, id))) notFound();
-  const event = await getEvent(id);
+  const event = await getEventFresh(id);
   if (!event) notFound();
   return event;
 }
