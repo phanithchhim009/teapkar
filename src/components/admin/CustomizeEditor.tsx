@@ -1,6 +1,5 @@
 "use client";
 
-import { ExternalLink, RotateCw, Smartphone } from "lucide-react";
 import { useState, useTransition } from "react";
 import { saveEvent } from "@/app/actions/admin";
 import { unwrap } from "@/lib/action-result";
@@ -28,6 +27,7 @@ import {
   type ScheduleDay,
 } from "@/lib/types";
 import { AgendaEditor } from "./AgendaEditor";
+import { DevicePreview } from "./DevicePreview";
 import { GalleryEditor, MediaUpload } from "./MediaUpload";
 import { PreviewThumb } from "./PreviewThumb";
 import { StoryEditor } from "./StoryEditor";
@@ -485,8 +485,18 @@ export function CustomizeEditor({ initial, agenda }: { initial: EventData; agend
         {tab === "Gift" && (
           <Card className="space-y-5">
             <div className="grid gap-5 sm:grid-cols-2">
-              <MediaUpload label="KHQR (USD)" value={data.config.qrUsd} onChange={(v) => cfg("qrUsd", v)} />
-              <MediaUpload label="KHQR (KHR / Riel)" value={data.config.qrKhr} onChange={(v) => cfg("qrKhr", v)} />
+              <div className="space-y-3">
+                <MediaUpload label="KHQR (USD)" value={data.config.qrUsd} onChange={(v) => cfg("qrUsd", v)} />
+                <Field label="Name under the USD QR" hint="Whose account it is, e.g. Sorn Leakhena.">
+                  <Input value={data.config.qrUsdName} onChange={(e) => cfg("qrUsdName", e.target.value)} />
+                </Field>
+              </div>
+              <div className="space-y-3">
+                <MediaUpload label="KHQR (KHR / Riel)" value={data.config.qrKhr} onChange={(v) => cfg("qrKhr", v)} />
+                <Field label="Name under the riel QR" hint="Whose account it is, e.g. Chhim Phanith.">
+                  <Input value={data.config.qrKhrName} onChange={(e) => cfg("qrKhrName", e.target.value)} />
+                </Field>
+              </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               <Field label="Bank">
@@ -521,22 +531,7 @@ export function CustomizeEditor({ initial, agenda }: { initial: EventData; agend
 
       {/* ---------- Live preview ---------- */}
       <div className="lg:sticky lg:top-20 lg:self-start">
-        <div className="mb-2 flex items-center justify-between text-sm text-neutral-500">
-          <span className="flex items-center gap-1.5">
-            <Smartphone size={16} /> Preview {dirty && <span className="text-amber-600">(save to update)</span>}
-          </span>
-          <div className="flex gap-1">
-            <Button size="sm" variant="ghost" onClick={() => setPreviewKey((k) => k + 1)} title="Reload">
-              <RotateCw size={14} />
-            </Button>
-            <a href={`/admin/preview/${data.id}`} target="_blank" className="inline-flex h-8 items-center rounded-lg px-2.5 hover:bg-neutral-100" title="Open in new tab">
-              <ExternalLink size={14} />
-            </a>
-          </div>
-        </div>
-        <div className="mx-auto h-[760px] max-h-[80dvh] w-full max-w-[390px] overflow-hidden rounded-[2rem] border-8 border-neutral-900 bg-neutral-900 shadow-xl">
-          <iframe key={previewKey} src={`/admin/preview/${data.id}`} className="h-full w-full rounded-[1.5rem] bg-white" title="Invitation preview" />
-        </div>
+        <DevicePreview src={`/admin/preview/${data.id}`} reloadKey={previewKey} onReload={() => setPreviewKey((k) => k + 1)} dirty={dirty} />
       </div>
     </div>
   );

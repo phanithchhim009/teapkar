@@ -66,9 +66,17 @@ export function LotusInvitation({ event, agenda, guest, wishes, initialLang, pre
   const water = l.waterPhoto || g[3] || g[0] || "";
   // Lotus's own photo story wins; without one, the shared timeline tells the story, and only failing that does
   // the carousel borrow gallery photos (both are titled "Our story", so never show two).
+  // All of it is the "Story" section: unticking Story hides the carousel too (it used to follow Gallery).
   const timeline = c.story.filter((s) => s.photo || s.title_kh || s.title_en || s.text_kh || s.text_en);
-  const showTimeline = sections.story && timeline.length > 0 && !l.story.some((s) => s.src);
-  const story = l.story.length ? l.story.filter((s) => s.src) : showTimeline ? [] : g.slice(0, 6).map((src) => ({ src, kh: "", en: "" }));
+  const ownStory = l.story.filter((s) => s.src);
+  const showTimeline = sections.story && timeline.length > 0 && ownStory.length === 0;
+  const story = !sections.story
+    ? []
+    : ownStory.length
+      ? ownStory
+      : showTimeline || !sections.gallery
+        ? []
+        : g.slice(0, 6).map((src) => ({ src, kh: "", en: "" }));
   const videos = c.videos.filter((v) => v.src);
 
   useEffect(() => {
@@ -161,7 +169,15 @@ export function LotusInvitation({ event, agenda, guest, wishes, initialLang, pre
   return (
     <MotionConfig reducedMotion="user">
       <LotusProvider value={{ lang, t }}>
-        <div lang={lang === "kh" ? "km" : "en"} className={`invite theme-lotus min-h-dvh bg-[#0d0e0a] ${l.cardStyle ? "lt-cardstyle" : ""}`} style={vars}>
+        <div lang={lang === "kh" ? "km" : "en"} className={`invite theme-lotus min-h-dvh ${l.cardStyle ? "lt-cardstyle" : ""}`} style={vars}>
+          {/* Tablets and computers: the invitation is a phone-width column, so the space beside it gets the theme's
+              night colour (and gold sparkles in card style) instead of flat black. Phones never see it. */}
+          <div
+            aria-hidden
+            className="pointer-events-none fixed inset-0 -z-10"
+            style={{ background: "radial-gradient(120% 90% at 50% 20%, color-mix(in srgb, var(--lt-olive) 40%, var(--lt-night)), var(--lt-night) 75%)" }}
+          />
+          {l.cardStyle && <div aria-hidden className="lt-sparkles pointer-events-none fixed inset-0 -z-10 hidden opacity-30! min-[481px]:block" />}
           {c.music && <audio ref={audio} src={c.music} loop preload="none" />}
 
           {/* Hidden (not unmounted) under the cover: painting the page behind the envelope made the opening freeze on phones. */}
@@ -191,7 +207,7 @@ export function LotusInvitation({ event, agenda, guest, wishes, initialLang, pre
             {pair && <Couple photo={couple} hosts={hosts as [string, string]} />}
             {sections.countdown && event.event_date && <LotusCountdown date={event.event_date} watermark={hosts.join(" ")} />}
             {sections.agenda && agenda.length > 0 && <Agenda title={text.details_title || t.schedule} agenda={agenda} />}
-            {sections.gallery && story.length > 0 && <Story items={story} onOpen={zoomOne} />}
+            {story.length > 0 && <Story items={story} onOpen={zoomOne} />}
             {showTimeline && <Timeline items={timeline} onZoom={setZoom} />}
             {sections.video && videos.length > 0 && <Films videos={videos} onPlay={videoStarted} onStop={videoStopped} />}
             {l.water && water && <Water photo={water} />}
@@ -199,7 +215,7 @@ export function LotusInvitation({ event, agenda, guest, wishes, initialLang, pre
             {sections.map && (c.mapUrl || c.mapImage || l.mapEmbed) && (
               <Location location={text.location} mapUrl={c.mapUrl} mapImage={c.mapImage} mapEmbed={l.mapEmbed} onCalendar={calendar} />
             )}
-            {sections.gift && (c.qrUsd || c.qrKhr) && <Gift config={c} onZoom={zoomOne} />}
+            {sections.gift && (c.qrUsd || c.qrKhr) && <Gift config={c} onZoom={setZoom} />}
             {(showRsvp || showWishes) && (
               <Messages
                 code={guest.code}

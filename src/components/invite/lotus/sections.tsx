@@ -683,64 +683,57 @@ async function saveImage(src: string, name: string) {
   }
 }
 
-export function Gift({ config: c, onZoom }: { config: EventConfig; onZoom: (src: string) => void }) {
+/** Both KHQR codes side by side, each with its holder's name and its own save button; tapping one opens the viewer, which pages between them. */
+export function Gift({ config: c, onZoom }: { config: EventConfig; onZoom: (zoom: Zoom) => void }) {
   const { t } = useLotus();
   const options = [
-    { id: "usd", label: "USD", src: c.qrUsd },
-    { id: "khr", label: t.riel, src: c.qrKhr },
+    { id: "usd", label: "USD", src: c.qrUsd, name: c.qrUsdName },
+    { id: "khr", label: t.riel, src: c.qrKhr, name: c.qrKhrName },
   ].filter((o) => o.src);
-  const [cur, setCur] = useState(options[0]?.id);
-  const shown = options.find((o) => o.id === cur) ?? options[0];
-  if (!shown) return null;
+  if (!options.length) return null;
+  const pair = options.length > 1;
 
   return (
     <Section id="gift" tone="cream" className="text-center">
       <Heading lotus>{t.gift}</Heading>
-      {c.accountName && (
-        <Reveal from="fade" className="-mt-3 mb-5">
-          <p className="text-xs opacity-75">{c.bankName}</p>
-          <p className="lt-gold-ink font-[Cormorant_Garamond] text-xl font-semibold">{c.accountName}</p>
+      {(c.bankName || c.accountName) && (
+        <Reveal from="fade" className="-mt-3 mb-7">
+          {c.bankName && <p className="text-xs opacity-75">{c.bankName}</p>}
+          {c.accountName && <p className="lt-gold-ink font-[Cormorant_Garamond] text-xl font-semibold">{c.accountName}</p>}
         </Reveal>
       )}
-      {options.length > 1 && (
-        <div role="tablist" aria-label={t.currency} className="mb-5 inline-flex rounded-full border border-[var(--lt-gold)]/60 p-1">
-          {options.map((o) => (
+      <div className={`mx-auto grid gap-3 pt-3 ${pair ? "max-w-[25rem] grid-cols-2" : "max-w-[13rem] grid-cols-1"}`}>
+        {options.map((o, i) => (
+          <Reveal
+            key={o.id}
+            from="zoom"
+            delay={i * 0.08}
+            className="relative flex flex-col rounded-2xl bg-white p-2.5 pt-5 shadow-[0_18px_32px_-20px_rgb(60_50_20/0.7)]"
+          >
+            <span className="lt-pill absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-0.5 text-xs font-semibold">{o.label}</span>
             <button
-              key={o.id}
               type="button"
-              role="tab"
-              aria-selected={o.id === shown.id}
-              onClick={() => setCur(o.id)}
-              className={`w-20 rounded-full py-1 text-sm font-semibold transition ${o.id === shown.id ? "lt-pill" : "opacity-70"}`}
+              onClick={() => onZoom({ images: options.map((x) => x.src), index: i })}
+              className="block w-full"
+              aria-label={`KHQR ${o.label}`}
             >
-              {o.label}
+              <img src={o.src} alt={`KHQR ${o.label}`} className="mx-auto w-full rounded-lg object-contain" />
             </button>
-          ))}
-        </div>
-      )}
-      <Reveal from="zoom" className="mx-auto max-w-[290px] rounded-2xl bg-white p-4 shadow-[0_24px_40px_-24px_rgb(60_50_20/0.7)]">
-        <button type="button" onClick={() => onZoom(shown.src)} className="block w-full" aria-label={`KHQR ${shown.label}`}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.img
-              key={shown.id}
-              src={shown.src}
-              alt={`KHQR ${shown.label}`}
-              className="mx-auto w-full rounded-lg object-contain"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.25 }}
-            />
-          </AnimatePresence>
-        </button>
-        {c.accountNumber && <p className="mt-2 text-sm font-semibold tabular-nums text-neutral-700">{c.accountNumber}</p>}
-      </Reveal>
-      <Reveal delay={0.1} className="mt-6">
-        <button type="button" onClick={() => saveImage(shown.src, `khqr-${shown.id}.png`)} className="lt-pill inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold">
-          <Download size={16} /> {t.saveQr}
-        </button>
-        <p className="mt-3 text-xs opacity-60">{t.giftNote}</p>
-      </Reveal>
+            {o.name && <p className="mt-2 text-xs font-semibold leading-snug text-neutral-700">{o.name}</p>}
+            <div className="mt-auto pt-2.5">
+              <button
+                type="button"
+                onClick={() => saveImage(o.src, `khqr-${o.id}.png`)}
+                className="lt-pill inline-flex w-full items-center justify-center gap-1.5 py-2 text-xs font-semibold"
+              >
+                <Download size={14} /> {t.saveQr}
+              </button>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+      {c.accountNumber && <p className="mt-4 text-sm font-semibold tabular-nums">{c.accountNumber}</p>}
+      <p className="mt-4 text-xs opacity-60">{t.giftNote}</p>
     </Section>
   );
 }

@@ -214,6 +214,9 @@ export const eventConfigSchema = z.object({
   mapImage: z.string().default(""),
   qrUsd: z.string().default(""),
   qrKhr: z.string().default(""),
+  /** Account holder shown under each KHQR, for when the USD and riel accounts belong to different people. */
+  qrUsdName: z.string().default(""),
+  qrKhrName: z.string().default(""),
   bankName: z.string().default(""),
   accountName: z.string().default(""),
   accountNumber: z.string().default(""),
