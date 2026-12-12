@@ -5,6 +5,7 @@ import { listGuests, requireEvent } from "@/lib/admin-data";
 import { requireUser } from "@/lib/auth";
 import { googleFontsHref } from "@/lib/event";
 import { hostsLabel } from "@/lib/event-types";
+import { nameScale, QR_NAME_FONT, QR_NAME_FONT_HREF, qrCardTheme, qrCardWords } from "@/lib/qr-card";
 import { siteUrl } from "@/lib/site-url";
 import type { Guest } from "@/lib/types";
 
@@ -33,14 +34,6 @@ const SAMPLE_NAMES = [
 ];
 
 type CardGuest = Pick<Guest, "id" | "code" | "name" | "lang">;
-
-/** Long names (couples, "& Husband") get a smaller size so they stay on one line and every QR code stays the same size. */
-const nameScale = (name: string) => (name.length > 30 ? 0.74 : name.length > 22 ? 0.86 : 1);
-
-const WORDS = {
-  kh: { invited: "សូមគោរពអញ្ជើញ", scan: "ស្កេនដើម្បីបើកធៀប" },
-  en: { invited: "Cordially invited", scan: "Scan to open your invitation" },
-};
 
 type Props = {
   params: Promise<{ eventId: string }>;
@@ -81,12 +74,11 @@ export default async function PrintQrPage({ params, searchParams }: Props) {
   );
 
   const c = event.config;
-  const lotus = c.theme === "lotus";
-  const accent = lotus ? c.lotus.olive : c.primaryColor;
-  // Deep gold prints better on white paper than the light gold used on screen.
-  const gold = lotus ? c.lotus.goldDeep : "#a8801e";
+  // Same colours and wording as the single-card PNG on the Guests page.
+  const theme = qrCardTheme(c, hostsLabel(event));
+  const { accent, gold } = theme;
   const titleFont = `"${c.fontKh}", "${c.fontEn}", serif`;
-  const bodyFont = `"Cormorant Garamond", "${c.fontBodyKh}", serif`;
+  const bodyFont = `"${QR_NAME_FONT}", "${c.fontBodyKh}", serif`;
   const pages: { guest: CardGuest; qr: string }[][] = [];
   cards.forEach((guest, i) => {
     if (i % perPage === 0) pages.push([]);
@@ -96,9 +88,7 @@ export default async function PrintQrPage({ params, searchParams }: Props) {
   return (
     <div className="min-h-screen bg-neutral-200 print:bg-white">
       <link rel="stylesheet" href={googleFontsHref([c.fontKh, c.fontBodyKh, c.fontEn])} precedence="default" />
-      {/* App Router: React hoists this into <head>; the rule is about pages/_document. */}
-      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap" precedence="default" />
+      <link rel="stylesheet" href={QR_NAME_FONT_HREF} precedence="default" />
       <style>{`
         @page { size: A4; margin: 0; }
         .qr-sheet { width: 210mm; height: 297mm; padding: 8mm; box-sizing: border-box; break-after: page;
@@ -130,7 +120,7 @@ export default async function PrintQrPage({ params, searchParams }: Props) {
               style={{ gridTemplateColumns: `repeat(${s.cols}, 1fr)`, gridTemplateRows: `repeat(${s.rows}, 1fr)` }}
             >
               {page.map(({ guest, qr }, i) => {
-                const w = WORDS[guest.lang === "en" ? "en" : "kh"];
+                const w = qrCardWords(theme, guest.lang);
                 // Dashed cut lines, drawn once between neighbours.
                 const cut = "0.25mm dashed #b5b5b5";
                 const edges = {
@@ -160,7 +150,7 @@ export default async function PrintQrPage({ params, searchParams }: Props) {
                       ))}
                       <LotusIcon className="shrink-0" style={{ width: `calc(${s.corner} * 1.3)`, height: `calc(${s.corner} * 0.75)`, color: gold }} />
                       <p className="shrink-0 truncate leading-[1.9]" style={{ fontSize: s.hosts, fontFamily: titleFont, color: accent, maxWidth: "100%" }}>
-                        {hostsLabel(event)}
+                        {theme.hosts}
                       </p>
                       <p className="shrink-0 leading-tight text-neutral-600" style={{ fontSize: s.small, fontFamily: `"${c.fontBodyKh}", serif` }}>
                         {w.invited}
@@ -170,7 +160,7 @@ export default async function PrintQrPage({ params, searchParams }: Props) {
                         style={{
                           fontSize: `calc(${s.name} * ${nameScale(guest.name)})`,
                           fontFamily: bodyFont,
-                          color: `color-mix(in srgb, ${accent} 65%, #000)`,
+                          color: theme.nameColor,
                           marginTop: "0.6mm",
                         }}
                       >

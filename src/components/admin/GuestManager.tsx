@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download, ExternalLink, Plus, Printer, QrCode, RefreshCw, Send, Trash2, Upload } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Loader2, Plus, Printer, QrCode, RefreshCw, Send, Trash2, Upload } from "lucide-react";
 import QRCode from "qrcode";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import {
@@ -14,12 +14,16 @@ import {
 } from "@/app/actions/admin";
 import { unwrap } from "@/lib/action-result";
 import { parseCsv, toCsv } from "@/lib/csv";
+import type { QrCardTheme } from "@/lib/qr-card";
 import type { Guest } from "@/lib/types";
+import { renderQrCard } from "./qr-card-image";
 import { Badge, Button, Card, Field, Input, Modal, Select, Textarea } from "./ui";
 
 type Filter = { q: string; group: string; rsvp: string; opened: string };
 
-export function GuestManager({ eventId, guests, siteUrl }: { eventId: number; guests: Guest[]; siteUrl: string }) {
+type QrCardInfo = { theme: QrCardTheme; fontHrefs: string[] };
+
+export function GuestManager({ eventId, guests, siteUrl, card }: { eventId: number; guests: Guest[]; siteUrl: string; card: QrCardInfo }) {
   const [filter, setFilter] = useState<Filter>({ q: "", group: "", rsvp: "", opened: "" });
   const [editing, setEditing] = useState<Guest | "new" | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -324,7 +328,7 @@ export function GuestManager({ eventId, guests, siteUrl }: { eventId: number; gu
 
       {editing && <GuestForm eventId={eventId} guest={editing === "new" ? null : editing} groups={groups} onClose={() => setEditing(null)} />}
       {bulkOpen && <BulkImport eventId={eventId} onClose={() => setBulkOpen(false)} />}
-      {qrFor && <QrModal guest={qrFor} link={linkFor(qrFor)} onClose={() => setQrFor(null)} />}
+      {qrFor && <QrModal guest={qrFor} link={linkFor(qrFor)} card={card} onClose={() => setQrFor(null)} />}
     </div>
   );
 }
@@ -519,21 +523,61 @@ function BulkImport({ eventId, onClose }: { eventId: number; onClose: () => void
   );
 }
 
-function QrModal({ guest, link, onClose }: { guest: Guest; link: string; onClose: () => void }) {
-  const [src, setSrc] = useState("");
+/** One guest's QR: the same designed card as the printed sheets (PNG), or the bare code. */
+function QrModal({ guest, link, card, onClose }: { guest: Guest; link: string; card: QrCardInfo; onClose: () => void }) {
+  const [cardSrc, setCardSrc] = useState("");
+  const [qrSrc, setQrSrc] = useState("");
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    QRCode.toDataURL(link, { width: 600, margin: 2 }).then(setSrc);
-  }, [link]);
+    let live = true;
+    QRCode.toDataURL(link, { width: 600, margin: 2 }).then((s) => live && setQrSrc(s));
+    renderQrCard({ link, name: guest.name, lang: guest.lang, theme: card.theme, fontHrefs: card.fontHrefs })
+      .then((s) => live && setCardSrc(s))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [link, guest.name, guest.lang, card]);
+  // File names keep the guest's name (minus characters Windows forbids), so a folder of cards is easy to find.
+  const file = guest.name.replace(/[\\/:*?"<>|]/g, "").trim() || guest.code;
+  const btn = "inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-medium transition";
   return (
     <Modal open onClose={onClose} title={guest.name}>
       <div className="space-y-3 text-center">
-        {src && <img src={src} alt="QR code" className="mx-auto w-64" />}
+        <div className="mx-auto aspect-[10/11] w-full max-w-72 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50 shadow-sm">
+          {cardSrc ? (
+            <img src={cardSrc} alt={`QR card for ${guest.name}`} className="h-full w-full" />
+          ) : (
+            <div className="flex h-full items-center justify-center gap-2 text-sm text-neutral-500" aria-live="polite">
+              {failed ? (
+                "Couldn't draw the card. The QR-only download still works."
+              ) : (
+                <>
+                  <Loader2 size={16} className="animate-spin" /> Preparing card…
+                </>
+              )}
+            </div>
+          )}
+        </div>
         <p className="break-all text-xs text-neutral-500">{link}</p>
-        <a href={src} download={`invite-${guest.code}.png`}>
-          <Button className="mt-2">
-            <Download size={16} /> Download PNG
-          </Button>
-        </a>
+        <div className="flex flex-wrap justify-center gap-2 pt-1">
+          <a
+            href={cardSrc || undefined}
+            download={`${file} - QR card.png`}
+            aria-disabled={!cardSrc}
+            className={`${btn} bg-rose-600 text-white hover:bg-rose-700 ${cardSrc ? "" : "pointer-events-none opacity-50"}`}
+          >
+            <Download size={16} /> Download card
+          </a>
+          <a
+            href={qrSrc || undefined}
+            download={`${file} - QR.png`}
+            aria-disabled={!qrSrc}
+            className={`${btn} border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50 ${qrSrc ? "" : "pointer-events-none opacity-50"}`}
+          >
+            <QrCode size={16} /> QR only
+          </a>
+        </div>
       </div>
     </Modal>
   );
