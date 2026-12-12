@@ -220,6 +220,8 @@ export const eventConfigSchema = z.object({
   gallery: z.array(z.string()).default([]),
   /** Number style on the Khmer page: Khmer numerals (២០២៦) or global (2026). Existing events default to Khmer. */
   numerals: z.enum(NUMERALS).catch("kh").default("kh"),
+  /** Offer an English version (the EN button). Off: Khmer only, whatever the guest's language or a ?lang=en link. */
+  english: z.boolean().catch(false).default(false),
   /** Birthdays: the age being celebrated ("turning 30"). Empty hides it. */
   age: z.number().int().min(1).max(150).nullable().catch(null).default(null),
   story: z.array(storyItemSchema).max(30).catch([]).default([]),

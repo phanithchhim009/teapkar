@@ -242,14 +242,16 @@ export function LotusInvitation({ event, agenda, guest, wishes, initialLang, pre
                       {playing ? <Music size={17} className="animate-spin [animation-duration:4s]" /> : <VolumeX size={17} />}
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => setLang((x) => (x === "kh" ? "en" : "kh"))}
-                    aria-label="Switch language"
-                    className="lt-ctl h-10 min-w-10 rounded-full px-3 text-xs font-bold"
-                  >
-                    {lang === "kh" ? "EN" : "ខ្មែរ"}
-                  </button>
+                  {c.english && (
+                    <button
+                      type="button"
+                      onClick={() => setLang((x) => (x === "kh" ? "en" : "kh"))}
+                      aria-label="Switch language"
+                      className="lt-ctl h-10 min-w-10 rounded-full px-3 text-xs font-bold"
+                    >
+                      {lang === "kh" ? "EN" : "ខ្មែរ"}
+                    </button>
+                  )}
                 </div>
               </motion.div>
             )}
@@ -260,7 +262,7 @@ export function LotusInvitation({ event, agenda, guest, wishes, initialLang, pre
               <BookCover
                 key="book"
                 title={text.main_title}
-                subtitle={lang === "kh" ? event.text_en.main_title : ""}
+                subtitle={lang === "kh" && c.english ? event.text_en.main_title : ""}
                 hosts={hosts}
                 greeting={text.subtitle || t.dear}
                 guestName={guest.name}
@@ -276,7 +278,7 @@ export function LotusInvitation({ event, agenda, guest, wishes, initialLang, pre
               <Envelope
                 key="cover"
                 title={text.main_title}
-                subtitle={lang === "kh" ? event.text_en.main_title : ""}
+                subtitle={lang === "kh" && c.english ? event.text_en.main_title : ""}
                 hosts={hosts}
                 monogram={l.monogram}
                 background={cover}

@@ -64,9 +64,11 @@ const AGENDA_ICONS: [RegExp, LucideIcon][] = [
 const agendaIcon = (name: string) => AGENDA_ICONS.find(([re]) => re.test(name))?.[1] ?? Sparkles;
 
 export function Invitation(props: Props) {
+  // Khmer-only events always open in Khmer; each theme also hides its language button.
+  const initialLang = props.event.config.english ? props.initialLang : "kh";
   return (
     <NumeralsProvider value={props.event.config.numerals}>
-      <ThemedInvitation {...props} />
+      <ThemedInvitation {...props} initialLang={initialLang} />
     </NumeralsProvider>
   );
 }
@@ -339,13 +341,15 @@ function ClassicInvitation({ event, agenda, guest, wishes, initialLang, preview 
         {/* ---------- Floating controls ---------- */}
         {opened && (
           <div className="fixed bottom-5 z-30 flex w-full max-w-[480px] justify-end gap-2 px-4 pointer-events-none">
-            <button
-              onClick={() => setLang(lang === "kh" ? "en" : "kh")}
-              className="btn-primary pointer-events-auto h-11 w-11 rounded-full! text-xs font-bold shadow-lg"
-              aria-label="Switch language"
-            >
-              {lang === "kh" ? "EN" : "ខ្មែរ"}
-            </button>
+            {c.english && (
+              <button
+                onClick={() => setLang(lang === "kh" ? "en" : "kh")}
+                className="btn-primary pointer-events-auto h-11 w-11 rounded-full! text-xs font-bold shadow-lg"
+                aria-label="Switch language"
+              >
+                {lang === "kh" ? "EN" : "ខ្មែរ"}
+              </button>
+            )}
             {c.music && (
               <button
                 onClick={toggleMusic}

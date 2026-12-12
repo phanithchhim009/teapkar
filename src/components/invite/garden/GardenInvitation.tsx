@@ -258,15 +258,17 @@ export function GardenInvitation({ event, agenda, guest, wishes, initialLang, pr
                 transition={{ duration: 0.6, delay: 0.6 }}
               >
                 <div className="pointer-events-auto flex flex-col gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setLang((x) => (x === "kh" ? "en" : "kh"))}
-                    aria-label="Switch language"
-                    className="gd-ctl flex h-11 w-11 flex-col items-center justify-center rounded-full text-[0.62rem] font-bold leading-none"
-                  >
-                    <Languages size={14} className="mb-0.5" />
-                    {lang === "kh" ? "EN" : "ខ្មែរ"}
-                  </button>
+                  {c.english && (
+                    <button
+                      type="button"
+                      onClick={() => setLang((x) => (x === "kh" ? "en" : "kh"))}
+                      aria-label="Switch language"
+                      className="gd-ctl flex h-11 w-11 flex-col items-center justify-center rounded-full text-[0.62rem] font-bold leading-none"
+                    >
+                      <Languages size={14} className="mb-0.5" />
+                      {lang === "kh" ? "EN" : "ខ្មែរ"}
+                    </button>
+                  )}
                   {c.music && (
                     <button type="button" onClick={toggleMusic} aria-label={t.music} className="gd-ctl flex h-11 w-11 items-center justify-center rounded-full">
                       {playing ? <Music size={18} className="animate-spin [animation-duration:4s]" /> : <VolumeX size={18} />}

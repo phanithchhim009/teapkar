@@ -224,7 +224,7 @@ export function BloomInvitation({ event, agenda, guest, wishes, initialLang, pre
                   guestName={guest.name}
                   monogram={monogram}
                   onOpen={open}
-                  onLang={toggleLang}
+                  onLang={c.english ? toggleLang : undefined}
                 />
               )}
             </AnimatePresence>
@@ -235,7 +235,7 @@ export function BloomInvitation({ event, agenda, guest, wishes, initialLang, pre
 
             {scene === "main" && (
               <>
-                <FloatingControls lang={lang} onLang={toggleLang} hasMusic={!!c.music} playing={playing} onMusic={toggleMusic} />
+                <FloatingControls lang={lang} onLang={c.english ? toggleLang : undefined} hasMusic={!!c.music} playing={playing} onMusic={toggleMusic} />
                 <BottomDock items={dock} />
               </>
             )}

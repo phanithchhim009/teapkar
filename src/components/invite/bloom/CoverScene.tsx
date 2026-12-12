@@ -12,7 +12,8 @@ type Props = {
   guestName: string;
   monogram: React.ReactNode;
   onOpen: () => void;
-  onLang: () => void;
+  /** Omitted for Khmer-only events: no language pill. */
+  onLang?: () => void;
 };
 
 /** Cover items in exit order (top to bottom); the index drives both the entrance and the exit cascade. */
@@ -27,14 +28,16 @@ export function CoverScene({ leaving, title, guestName, monogram, onOpen, onLang
       className="absolute inset-0 z-20 flex flex-col items-center justify-center px-8 pb-10 pt-16 text-center"
       exit={{ opacity: 0, transition: { duration: 0.3 } }}
     >
-      <motion.div
-        className="absolute left-4 top-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: leaving ? 0 : 1 }}
-        transition={{ duration: 0.4, ease: EASE }}
-      >
-        <LangToggle lang={lang} onToggle={onLang} />
-      </motion.div>
+      {onLang && (
+        <motion.div
+          className="absolute left-4 top-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: leaving ? 0 : 1 }}
+          transition={{ duration: 0.4, ease: EASE }}
+        >
+          <LangToggle lang={lang} onToggle={onLang} />
+        </motion.div>
+      )}
 
       <motion.div {...item(0)} className="mb-4 w-24">
         {monogram}

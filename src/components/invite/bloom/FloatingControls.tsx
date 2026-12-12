@@ -31,7 +31,8 @@ export function LangToggle({ lang, onToggle }: { lang: Lang; onToggle: () => voi
   );
 }
 
-type Props = { lang: Lang; onLang: () => void; hasMusic: boolean; playing: boolean; onMusic: () => void };
+/** `onLang` is omitted for Khmer-only events: no language pill. */
+type Props = { lang: Lang; onLang?: () => void; hasMusic: boolean; playing: boolean; onMusic: () => void };
 
 /** Language + music (top) and scroll-to-top (bottom right), slid in once the invitation is open. */
 export function FloatingControls({ lang, onLang, hasMusic, playing, onMusic }: Props) {
@@ -50,9 +51,11 @@ export function FloatingControls({ lang, onLang, hasMusic, playing, onMusic }: P
 
   return (
     <>
-      <motion.div className="absolute left-4 top-4 z-30" {...enter({ x: CONTROLS.langX })}>
-        <LangToggle lang={lang} onToggle={onLang} />
-      </motion.div>
+      {onLang && (
+        <motion.div className="absolute left-4 top-4 z-30" {...enter({ x: CONTROLS.langX })}>
+          <LangToggle lang={lang} onToggle={onLang} />
+        </motion.div>
+      )}
 
       {hasMusic && (
         <motion.button

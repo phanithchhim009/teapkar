@@ -249,6 +249,15 @@ export function CustomizeEditor({ initial, agenda }: { initial: EventData; agend
                 <option value="latin">លេខសកល · Global numbers (20 ធ្នូ 2026)</option>
               </Select>
             </Field>
+            <Field
+              label="English version · កំណែភាសាអង់គ្លេស"
+              hint="Off: the invitation is Khmer only (no EN button, no English subtitle) for every guest. On: guests can switch to English, and guests set to English open in English."
+            >
+              <Select value={data.config.english ? "on" : "off"} onChange={(e) => cfg("english", e.target.value === "on")}>
+                <option value="off">បិទ · Off: Khmer only</option>
+                <option value="on">បើក · On: Khmer and English</option>
+              </Select>
+            </Field>
           </Card>
         )}
 
