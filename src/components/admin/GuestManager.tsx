@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download, ExternalLink, Plus, QrCode, RefreshCw, Send, Trash2, Upload } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Plus, Printer, QrCode, RefreshCw, Send, Trash2, Upload } from "lucide-react";
 import QRCode from "qrcode";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import {
@@ -76,6 +76,16 @@ export function GuestManager({ eventId, guests, siteUrl }: { eventId: number; gu
     // Revoking synchronously can cancel the download in Safari/Firefox.
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
   };
+
+  // Printable sheets of name + QR cards; the selection wins over the group filter.
+  const printHref = (codes?: string[]) => {
+    const q = new URLSearchParams();
+    if (codes) q.set("codes", codes.join(","));
+    else if (filter.group) q.set("group", filter.group);
+    const qs = q.toString();
+    return `/admin/print/${eventId}${qs ? `?${qs}` : ""}`;
+  };
+  const selectedCodes = () => guests.filter((g) => selected.has(g.id)).map((g) => g.code);
 
   const removeSelected = () => {
     if (!selected.size || !confirm(`Delete ${selected.size} guest(s)? Their RSVPs and wishes will be deleted too.`)) return;
@@ -154,6 +164,13 @@ export function GuestManager({ eventId, guests, siteUrl }: { eventId: number; gu
           <Button variant="outline" onClick={exportCsv}>
             <Download size={16} /> Export
           </Button>
+          <a
+            href={printHref()}
+            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50"
+            title={filter.group ? `Print name + QR cards for “${filter.group}”` : "Print name + QR cards for every guest"}
+          >
+            <Printer size={16} /> Print QR
+          </a>
           <Button variant="outline" onClick={() => setBulkOpen(true)}>
             <Upload size={16} /> Bulk add
           </Button>
@@ -189,6 +206,12 @@ export function GuestManager({ eventId, guests, siteUrl }: { eventId: number; gu
       {selected.size > 0 && (
         <div className="flex items-center gap-3 rounded-lg bg-rose-50 px-4 py-2 text-sm">
           <span>{selected.size} selected</span>
+          <a
+            href={printHref(selectedCodes())}
+            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 transition hover:bg-neutral-50"
+          >
+            <Printer size={14} /> Print QR
+          </a>
           <Button size="sm" variant="danger" onClick={removeSelected} loading={pending}>
             {!pending && <Trash2 size={14} />} Delete
           </Button>
