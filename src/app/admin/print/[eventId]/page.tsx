@@ -34,6 +34,9 @@ const SAMPLE_NAMES = [
 
 type CardGuest = Pick<Guest, "id" | "code" | "name" | "lang">;
 
+/** Long names (couples, "& Husband") get a smaller size so they stay on one line and every QR code stays the same size. */
+const nameScale = (name: string) => (name.length > 30 ? 0.74 : name.length > 22 ? 0.86 : 1);
+
 const WORDS = {
   kh: { invited: "សូមគោរពអញ្ជើញ", scan: "ស្កេនដើម្បីបើកធៀប" },
   en: { invited: "Cordially invited", scan: "Scan to open your invitation" },
@@ -139,7 +142,10 @@ export default async function PrintQrPage({ params, searchParams }: Props) {
                 return style === "plain" ? (
                   <div key={guest.id} className="flex min-h-0 flex-col items-center px-[3mm] pb-[2.5mm] pt-[4mm] text-center" style={edges}>
                     <div className="qr-code min-h-0 w-full flex-1" dangerouslySetInnerHTML={{ __html: qr }} />
-                    <p className="mt-[2mm] line-clamp-2 font-semibold leading-snug text-black" style={{ fontSize: s.name, fontFamily: bodyFont }}>
+                    <p
+                      className="mt-[2mm] line-clamp-2 font-semibold leading-snug text-black"
+                      style={{ fontSize: `calc(${s.name} * ${nameScale(guest.name)})`, fontFamily: bodyFont }}
+                    >
                       {guest.name}
                     </p>
                   </div>
@@ -161,7 +167,12 @@ export default async function PrintQrPage({ params, searchParams }: Props) {
                       </p>
                       <p
                         className="line-clamp-2 shrink-0 font-bold leading-snug"
-                        style={{ fontSize: s.name, fontFamily: bodyFont, color: `color-mix(in srgb, ${accent} 65%, #000)`, marginTop: "0.6mm" }}
+                        style={{
+                          fontSize: `calc(${s.name} * ${nameScale(guest.name)})`,
+                          fontFamily: bodyFont,
+                          color: `color-mix(in srgb, ${accent} 65%, #000)`,
+                          marginTop: "0.6mm",
+                        }}
                       >
                         {guest.name}
                       </p>

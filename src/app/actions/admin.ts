@@ -250,10 +250,12 @@ function clean(input: GuestInput) {
 async function insertWithCodes(eventId: number, rows: ReturnType<typeof clean>[]) {
   // One statement, so a bulk import either fully succeeds or adds nothing.
   // Retry on the (very unlikely) unique-code collision.
+  // Rows are 1 ms apart so the list keeps the pasted order (QR sheets print oldest first) instead of tying on now().
+  const t0 = Date.now();
   for (let attempt = 0; attempt < 3; attempt++) {
     const { error } = await db()
       .from("guest")
-      .insert(rows.map((r) => ({ ...r, event_id: eventId, code: newGuestCode() })));
+      .insert(rows.map((r, i) => ({ ...r, event_id: eventId, code: newGuestCode(), created_at: new Date(t0 + i).toISOString() })));
     if (!error) return;
     if (error.code === "23503") throw new Error("This event no longer exists");
     if (error.code !== "23505") throw new Error(error.message);
